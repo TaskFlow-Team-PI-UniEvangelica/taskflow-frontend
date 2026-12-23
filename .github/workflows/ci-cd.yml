@@ -30,9 +30,41 @@ jobs:
           VITE_KEYCLOAK_CLIENT_ID: ${{ vars.VITE_KEYCLOAK_CLIENT_ID || 'taskflow-frontend' }}
           VITE_REDIRECT_URI: ${{ vars.VITE_REDIRECT_URI || 'https://taskflow.party' }}
 
+  secrets:
+    name: Varredura de Segredos
+    runs-on: ubuntu-latest
+    # Examina só os commits novos (da PR ou do push), como no backend
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - name: Instala o gitleaks (versão fixa e checksum conferido)
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          curl -sSfL -o gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+      - name: Procura segredos nos commits novos
+        env:
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            INTERVALO="-1 $HEAD_SHA"
+          else
+            INTERVALO="$BASE_SHA..$HEAD_SHA"
+          fi
+          # --redact: os valores encontrados não aparecem no log público do Actions
+          # .gitleaks.toml: regras padrão + regras para .env versionado e senha literal em .properties
+          ./gitleaks git --no-banner --redact --verbose --config .gitleaks.toml --log-opts="$INTERVALO" .
+
   image:
     name: Build & Push Imagem ARM64
-    needs: build
+    # A imagem só é publicada se lint e build passarem e nenhum segredo for encontrado
+    needs: [build, secrets]
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     runs-on: ubuntu-latest
     permissions:
