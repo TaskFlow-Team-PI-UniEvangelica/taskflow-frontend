@@ -22,7 +22,7 @@ Antes de iniciar o frontend, faça uma cópia do arquivo `.env.example` renomean
 
 ```
 taskflow-frontend/
-├── .github/workflows/ci-cd.yml       # Pipeline (lint + build + imagem ARM64 + Trivy + deploy)
+├── .github/workflows/ci-cd.yml       # Pipeline (lint + build + imagem ARM64 + Trivy + deploy manual)
 ├── nginx/
 │   └── default.conf.template         # Configuração Nginx 1.31 com CSP efetiva e cache SPA
 ├── public/                           # Arquivos estáticos e globais (favicon, imagens)
@@ -67,6 +67,15 @@ O TaskFlow Frontend utiliza **OIDC (OpenID Connect)** integrado ao **Keycloak 26
 - **Resiliência de Interface (`ErrorBoundary` + `SessionErrorModal`):** `ErrorBoundary` em dois níveis (raiz e `<Outlet />`, resetando automaticamente ao mudar de rota) evita tela branca em falhas inesperadas de renderização, e `SessionErrorModal` oferece recuperação acionável quando há `auth.error`.
 - **Upload de Avatar Otimizado:** O recorte no cliente redimensiona a imagem para no máximo **512×512 JPEG** (qualidade `0.9` com fundo branco para PNGs transparentes), mantendo conformidade com o limite de 2 MB da API.
 - **Rotas Protegidas:** Usuários sem token ativo que acessam rotas internas (`/dashboard`, `/kanban`, `/tasks`, `/edit-tasks`, `/teams`, `/organizations`) são redirecionados para `/`.
+
+## Pipeline de CI/CD
+O workflow `.github/workflows/ci-cd.yml` faz lint e build em toda PR e push. O **deploy é manual**: a produção está prevista, mas não implantada, e um merge na `main` não deve publicar sem uma decisão explícita.
+
+| Evento | Lint e build | Imagens ARM64 + Trivy | Deploy na Oracle Cloud |
+|---|---|---|---|
+| PR para `homol`/`main` e push na `homol` | roda | — | — |
+| Push na `main` (merge) | roda | roda (a tag `latest` só é promovida se o Trivy não encontrar CRITICAL) | — |
+| Disparo manual na `main` (*Actions* → workflow → *Run workflow*) | roda | roda | **roda**, só se as imagens passarem no Trivy |
 
 ## Requisitos para rodar
 - Docker e Docker Compose V2
