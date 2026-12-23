@@ -112,7 +112,7 @@ export default function Tasks() {
         </header>
 
         {currentOrg && !canCreateTasks && (
-          <div style={{ backgroundColor: 'rgba(245, 158, 11, 0.15)', color: '#f59e0b', padding: '12px', borderRadius: '8px', marginBottom: '20px', fontWeight: 500 }}>
+          <div style={{ backgroundColor: 'rgba(245, 158, 11, 0.15)', color: 'var(--warning-text)', padding: '12px', borderRadius: '8px', marginBottom: '20px', fontWeight: 500 }}>
             O Dono da organização desabilitou a criação de novas tarefas para o cargo de Membro.
           </div>
         )}

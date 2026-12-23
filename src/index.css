@@ -17,6 +17,10 @@ body.dark {
   --primary-blue: #3b82f6;  
   --danger: #ef4444;
   --border-color: #334155;
+  /* Textos semânticos (mantêm os tons originais no tema escuro) */
+  --danger-text: #ef4444;
+  --warning-text: #f59e0b;
+  --success-text: #10b981;
 }
 
 
@@ -25,10 +29,14 @@ body.light {
   --bg-sidebar: #ffffff;    
   --bg-card: #ffffff;       
   --text-primary: #0f172a;  
-  --text-secondary: #64748b;
-  --primary-blue: #2563eb;
+  /* Tons escurecidos para contraste mínimo de 4,5:1 (WCAG 2.1 AA) sobre --bg-app e fundos claros */
+  --text-secondary: #475569;
+  --primary-blue: #1d4ed8;
   --danger: #dc2626;
   --border-color: #e2e8f0;
+  --danger-text: #b91c1c;
+  --warning-text: #92400e;
+  --success-text: #065f46;
 }
 
 body {

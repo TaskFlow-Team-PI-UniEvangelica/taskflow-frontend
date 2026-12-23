@@ -377,7 +377,7 @@
 .deadlineText {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #ef4444;
+  color: var(--danger-text);
   margin-top: 4px;
   display: flex;
   align-items: center;

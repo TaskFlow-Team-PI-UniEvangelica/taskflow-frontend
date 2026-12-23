@@ -117,7 +117,7 @@ export default function Kanban() {
             onClick={() => setShowDeletedModal(true)}
             style={{
               backgroundColor: 'rgba(239, 68, 68, 0.1)',
-              color: '#ef4444',
+              color: 'var(--danger-text)',
               border: '1px solid rgba(239, 68, 68, 0.35)',
               padding: '10px 16px',
               borderRadius: '8px',
