@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'playwright-report', 'test-results']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [
@@ -31,5 +31,10 @@ export default defineConfig([
         caughtErrorsIgnorePattern: '^_',
       }],
     },
+  },
+  // Testes E2E (Playwright) e a configuração deles rodam no Node, não no navegador
+  {
+    files: ['e2e/**/*.js', 'playwright.config.js'],
+    languageOptions: { globals: globals.node },
   },
 ])
