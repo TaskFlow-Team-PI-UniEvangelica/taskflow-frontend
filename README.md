@@ -258,3 +258,23 @@ Instruções de execução do backend estão no README do repositório da API.
   npm run dev
   ```
 - Acesse a URL local pelo Vite: `http://localhost:5173/`
+
+## Testes E2E (Playwright)
+As jornadas de ponta a ponta ficam em `e2e/` e percorrem o sistema inteiro: navegador, frontend, Keycloak, API e banco. Os e-mails de confirmação são lidos do Mailpit.
+1. **Cadastro e acesso:** criação de conta pelo Keycloak, confirmação pelo e-mail, definição de senha e entrada no Dashboard.
+2. **Ciclo da tarefa:** organização, tarefa, arrastar no Kanban (o status persiste) e exclusão com confirmação.
+3. **Isolamento entre empresas:** um usuário de outra organização recebe `403` da API ao tentar ler ou excluir tarefas que não são da organização dele.
+
+Para rodar localmente:
+1. Suba o backend com `make run-dev` (README da API) e o frontend com `make run-dev` ou `npm run dev`, na porta `5173`.
+2. Instale o navegador do Playwright uma vez:
+   ```bash
+   npx playwright install chromium
+   ```
+3. Execute as jornadas (ou `npm run test:e2e:ui` para o modo visual):
+   ```bash
+   npm run test:e2e
+   ```
+Cada execução cria usuários e organizações com e-mails únicos `@taskflow.test` no ambiente local. Nas jornadas 2 e 3, os usuários são criados já verificados pela API de administração do Keycloak de desenvolvimento, com as credenciais do `.env.example` do backend. As URLs podem ser trocadas por `E2E_BASE_URL`, `E2E_API_URL`, `E2E_KEYCLOAK_URL` e `E2E_MAILPIT_URL`.
+
+No GitHub Actions, o workflow **Testes E2E** (`.github/workflows/e2e.yml`) roda em toda PR para a `homol` e também pode ser disparado manualmente. Ele sobe o mesmo ambiente a partir do `docker-compose.dev.yml` do backend. Quando falha, publica o relatório do Playwright (trace, capturas e vídeo) e os logs dos containers.
