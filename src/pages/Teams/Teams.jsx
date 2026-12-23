@@ -212,7 +212,7 @@ export default function Equipe() {
                 </button>
               )}
               {currentUserRole === 'OWNER' ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 15px', background: 'rgba(245, 158, 11, 0.1)', color: '#f59e0b', border: '1px solid rgba(245, 158, 11, 0.3)', borderRadius: '8px', fontSize: '0.9rem', fontWeight: 'bold', whiteSpace: 'nowrap' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 15px', background: 'rgba(245, 158, 11, 0.1)', color: 'var(--warning-text)', border: '1px solid rgba(245, 158, 11, 0.3)', borderRadius: '8px', fontSize: '0.9rem', fontWeight: 'bold', whiteSpace: 'nowrap' }}>
                   <FaInfoCircle size={15} style={{ flexShrink: 0 }} />
                   <span>Transfira a posse para sair.</span>
                 </div>
@@ -250,7 +250,7 @@ export default function Equipe() {
                     {translateRole(membro.roleNaOrganizacao)}
                   </span>
                   {membro.email === currentUserEmail && (
-                    <span style={{ fontSize: '0.75rem', backgroundColor: 'var(--success-color, #10b981)', color: 'white', padding: '2px 8px', borderRadius: '10px', fontWeight: 'bold' }}>
+                    <span style={{ fontSize: '0.75rem', backgroundColor: '#047857', color: 'white', padding: '2px 8px', borderRadius: '10px', fontWeight: 'bold' }}>
                       Você
                     </span>
                   )}
@@ -281,8 +281,9 @@ export default function Equipe() {
             </div>
             
             <div style={{ marginBottom: '15px' }}>
-              <label style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)' }}>E-mail do Usuário</label>
+              <label htmlFor="convite-email" style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)' }}>E-mail do Usuário</label>
               <input 
+                id="convite-email"
                 type="email"
                 placeholder="exemplo@email.com"
                 value={novoMembroEmail} 
@@ -292,8 +293,9 @@ export default function Equipe() {
             </div>
 
             <div style={{ marginBottom: '25px' }}>
-              <label style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)' }}>Papel (Role)</label>
+              <label htmlFor="convite-papel" style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)' }}>Papel (Role)</label>
               <select 
+                id="convite-papel"
                 value={novaRole} 
                 onChange={e => setNovaRole(e.target.value)}
                 style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'var(--bg-app)', color: 'var(--text-primary)' }}

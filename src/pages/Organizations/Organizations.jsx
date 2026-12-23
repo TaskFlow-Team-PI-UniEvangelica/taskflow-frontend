@@ -405,7 +405,7 @@ export default function Organizations() {
                   </button>
                 )}
                 {currentOrg?.id === org.id ? (
-                  <button className={styles.btnSecondary} style={{ backgroundColor: '#10b981', color: '#fff', borderColor: '#10b981', cursor: 'default' }}>
+                  <button className={styles.btnSecondary} style={{ backgroundColor: '#047857', color: '#fff', borderColor: '#10b981', cursor: 'default' }}>
                     Selecionada
                   </button>
                 ) : (

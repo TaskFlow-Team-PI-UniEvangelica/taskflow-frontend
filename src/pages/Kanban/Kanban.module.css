@@ -141,12 +141,13 @@
   font-weight: bold;
   font-size: 0.7rem;
 }
-.alta { background: #fee2e2; color: #dc2626; }
-.media { background: #ffedd5; color: #ea580c; }
-.baixa { background: #e0f2fe; color: #0284c7; }
+/* Fundo claro fixo nos dois temas: texto escuro para contraste AA */
+.alta { background: #fee2e2; color: #b91c1c; }
+.media { background: #ffedd5; color: #9a3412; }
+.baixa { background: #e0f2fe; color: #075985; }
 
 .overdueBadge {
-  color: #ef4444;
+  color: var(--danger-text);
   font-weight: bold;
   font-size: 0.7rem;
   border: 1px solid #fca5a5;
