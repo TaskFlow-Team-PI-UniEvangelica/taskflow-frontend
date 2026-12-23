@@ -40,7 +40,7 @@ export default function LandingNavbar({ onLogin, onSignup }) {
   return (
     <header className={`${styles.navbar} ${scrolled || menuOpen ? styles.navbarScrolled : ''}`}>
       <div className={styles.navInner}>
-        <a href="#topo" className={styles.brand} onClick={(e) => handleNav(e, 'topo')} aria-label="TaskFlow - voltar ao topo">
+        <a href="#topo" className={styles.brand} onClick={(e) => handleNav(e, 'topo')} title="Voltar ao topo">
           <span className={styles.brandIcon} aria-hidden="true">T</span>
           <span className={styles.brandText}>TaskFlow</span>
         </a>
