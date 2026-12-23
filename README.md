@@ -150,7 +150,9 @@ Instruções de execução do backend estão no README do repositório da API.
    Para sair digite `exit` no terminal.
 
 ### Ambiente de produção (build local)
-> Este modo serve para validar a imagem Nginx localmente. Por enquanto o login não funciona nele: o Keycloak local ainda não aceita `http://localhost` como endereço de retorno do client `taskflow-frontend`. Para usar o sistema, use o [ambiente de desenvolvimento](#ambiente-de-desenvolvimento).
+> Este modo serve para validar a imagem Nginx localmente, em `http://localhost`. Para o login funcionar nele:
+> - no `.env`, use `VITE_REDIRECT_URI=http://localhost` (as demais variáveis são as do ambiente de desenvolvimento);
+> - o client `taskflow-frontend` do Keycloak local precisa aceitar `http://localhost`. Um realm importado a partir do `realm-export.json` atual já aceita. Se o seu Keycloak foi criado antes disso, aplique uma vez os ajustes da seção "Atualizar o client em um Keycloak já existente" do README da API.
 
 - Rodar em ambiente de produção usando Nginx (mapeado para porta `80 -> 8080`):
    ```
