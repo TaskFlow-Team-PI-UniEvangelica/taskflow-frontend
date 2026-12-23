@@ -69,7 +69,7 @@ jobs:
         run: |
           npm run build
           nohup npx vite preview --port 5173 --strictPort > vite-preview.log 2>&1 &
-          for i in $(seq 1 30); do curl -sf http://localhost:5173 >/dev/null && exit 0; sleep 1; done
+          for _ in $(seq 1 30); do curl -sf http://localhost:5173 >/dev/null && exit 0; sleep 1; done
           cat vite-preview.log; exit 1
 
       - name: Instalar o Chromium do Playwright
