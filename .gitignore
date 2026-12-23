@@ -22,7 +22,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Variáveis de ambiente: só o modelo sem segredos é versionado
 .env
+.env.*
+!.env.example
 
 # IA
 .gemini/
