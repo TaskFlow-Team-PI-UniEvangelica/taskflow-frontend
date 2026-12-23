@@ -297,8 +297,9 @@ export default function EditTasks() {
           <div className={styles.layoutGrid}>
             <div className={styles.primarySection}>
               <div className={styles.field}>
-                <label>TÍTULO DO ITEM</label>
+                <label htmlFor="editar-titulo">TÍTULO DO ITEM</label>
                 <input 
+                  id="editar-titulo"
                   type="text" required disabled={!selectedTaskId || !canEditSelectedTask}
                   value={taskData.titulo} 
                   onChange={(e) => setTaskData({...taskData, titulo: e.target.value})}
@@ -306,8 +307,9 @@ export default function EditTasks() {
               </div>
 
               <div className={styles.field}>
-                <label>DOCUMENTAÇÃO / DESCRIÇÃO</label>
+                <label htmlFor="editar-descricao">DOCUMENTAÇÃO / DESCRIÇÃO</label>
                 <textarea 
+                  id="editar-descricao"
                   rows="4" disabled={!selectedTaskId || !canEditSelectedTask}
                   value={taskData.descricao}
                   onChange={(e) => setTaskData({...taskData, descricao: e.target.value})}
@@ -336,8 +338,8 @@ export default function EditTasks() {
 
             <div className={styles.sidebarSection}>
               <div className={styles.field}>
-                <label>PRIORIDADE</label>
-                <select value={taskData.prioridade} required disabled={!selectedTaskId || !canEditSelectedTask} onChange={(e) => setTaskData({...taskData, prioridade: e.target.value})}>
+                <label htmlFor="editar-prioridade">PRIORIDADE</label>
+                <select id="editar-prioridade" value={taskData.prioridade} required disabled={!selectedTaskId || !canEditSelectedTask} onChange={(e) => setTaskData({...taskData, prioridade: e.target.value})}>
                   <option value="" disabled>Nível de urgência</option>
                   <option value="alta">ALTA</option>
                   <option value="media">MÉDIA</option>
@@ -346,8 +348,9 @@ export default function EditTasks() {
               </div>
 
               <div className={styles.field}>
-                <label>STATUS ATUAL</label>
+                <label htmlFor="editar-status">STATUS ATUAL</label>
                 <select
+                  id="editar-status"
                   value={taskData.status}
                   required
                   disabled={!selectedTaskId || !canMoveSelectedTask || (selectedTask?.status === 'concluida' && !canReturnTask)}
@@ -360,8 +363,9 @@ export default function EditTasks() {
               </div>
 
               <div className={styles.field}>
-                <label><FaCalendarAlt /> PRAZO DE ENTREGA</label>
+                <label htmlFor="editar-prazo"><FaCalendarAlt /> PRAZO DE ENTREGA</label>
                 <input 
+                  id="editar-prazo"
                   type="date"
                   disabled={!selectedTaskId || !canChangeDeadline}
                   value={taskData.prazo}

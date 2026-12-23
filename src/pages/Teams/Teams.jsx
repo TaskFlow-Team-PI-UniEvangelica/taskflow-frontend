@@ -281,8 +281,9 @@ export default function Equipe() {
             </div>
             
             <div style={{ marginBottom: '15px' }}>
-              <label style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)' }}>E-mail do Usuário</label>
+              <label htmlFor="convite-email" style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)' }}>E-mail do Usuário</label>
               <input 
+                id="convite-email"
                 type="email"
                 placeholder="exemplo@email.com"
                 value={novoMembroEmail} 
@@ -292,8 +293,9 @@ export default function Equipe() {
             </div>
 
             <div style={{ marginBottom: '25px' }}>
-              <label style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)' }}>Papel (Role)</label>
+              <label htmlFor="convite-papel" style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)' }}>Papel (Role)</label>
               <select 
+                id="convite-papel"
                 value={novaRole} 
                 onChange={e => setNovaRole(e.target.value)}
                 style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'var(--bg-app)', color: 'var(--text-primary)' }}
