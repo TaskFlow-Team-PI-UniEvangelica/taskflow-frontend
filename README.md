@@ -2,6 +2,8 @@
 Aplicação web desenvolvida para ser a interface visual do sistema Taskflow, permitindo o gerenciamento interativo de organizações, usuários, equipes e tarefas (via Kanban). Construída com **React 19** e **Vite 7** sobre **Node 26 LTS**, a aplicação é totalmente containerizada com **Docker**, garantindo alta estabilidade e separação clara entre os ambientes de desenvolvimento e produção (utilizando **Nginx Unprivileged 1.31-alpine**).
 Este repositório atua em conjunto com a Taskflow API e faz parte da execução do Projeto Integrativo e do Projeto de Conclusão de Curso da Universidade Evangélica de Goiás (UniEVANGÉLICA).
 
+> **Situação dos ambientes (dezembro de 2026):** não há instância pública do TaskFlow em operação; os domínios citados nas seções de produção não estão publicados. A forma oficial de executar e avaliar o sistema é o **ambiente de desenvolvimento local** (`make run-dev`, em [Ambiente de desenvolvimento](#ambiente-de-desenvolvimento)), junto com a API conforme o roteiro *Execução local para avaliação* do [README do backend](https://github.com/TaskFlow-Team-PI-UniEvangelica/taskflow-backend-api#execução-local-para-avaliação). Roteiro validado em 23/12/2026 a partir de um clone limpo.
+
 ## Configuração e Variáveis de Ambiente
 Antes de iniciar o frontend, faça uma cópia do arquivo `.env.example` renomeando-o para `.env` e preencha a URL da API do backend e as configurações de autenticação do Keycloak (Autoridade, Client ID, Redirect URI).
 
@@ -89,7 +91,9 @@ VITE_REDIRECT_URI=http://localhost:5173
 ```
 
 ### Para Produção (`make run`)
-Em produção, são utilizados os domínios oficiais protegidos pelo Cloudflare Tunnel.
+> Configuração **prevista, não implantada**: os domínios abaixo não estão publicados.
+
+Em produção, seriam utilizados os domínios oficiais protegidos pelo Cloudflare Tunnel.
 ```env
 # URL da sua API Pública (Com HTTPS)
 VITE_API_URL=https://api.taskflow.party
@@ -146,6 +150,10 @@ Instruções de execução do backend estão no README do repositório da API.
    Para sair digite `exit` no terminal.
 
 ### Ambiente de produção (build local)
+> Este modo serve para validar a imagem Nginx localmente, em `http://localhost`. Para o login funcionar nele:
+> - no `.env`, use `VITE_REDIRECT_URI=http://localhost` (as demais variáveis são as do ambiente de desenvolvimento);
+> - o client `taskflow-frontend` do Keycloak local precisa aceitar `http://localhost`. Um realm importado a partir do `realm-export.json` atual já aceita. Se o seu Keycloak foi criado antes disso, aplique uma vez os ajustes da seção "Atualizar o client em um Keycloak já existente" do README da API.
+
 - Rodar em ambiente de produção usando Nginx (mapeado para porta `80 -> 8080`):
    ```
    make run
