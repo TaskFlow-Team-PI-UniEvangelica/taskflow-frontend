@@ -78,6 +78,18 @@ jobs:
       - name: Executar as jornadas
         run: npm run test:e2e
 
+      - name: Resumo de acessibilidade
+        if: always() && hashFiles('relatorio-acessibilidade/resumo.md') != ''
+        run: cat relatorio-acessibilidade/resumo.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar relatório de acessibilidade
+        if: always() && hashFiles('relatorio-acessibilidade/resumo.md') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: relatorio-acessibilidade
+          path: relatorio-acessibilidade/
+          retention-days: 90
+
       - name: Logs dos containers
         if: failure()
         working-directory: backend
