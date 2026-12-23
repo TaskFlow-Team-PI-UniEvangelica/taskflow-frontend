@@ -259,8 +259,9 @@ export default function EditTasks() {
         <form className={styles.form} onSubmit={handleUpdate}>
           
           <div className={styles.field} style={{ marginBottom: '20px', padding: '15px', backgroundColor: 'var(--bg-app)', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
-            <label style={{ color: 'var(--primary-blue)', fontWeight: 'bold' }}>SELECIONAR TAREFA</label>
+            <label htmlFor="selecionar-tarefa" style={{ color: 'var(--primary-blue)', fontWeight: 'bold' }}>SELECIONAR TAREFA</label>
             <select 
+              id="selecionar-tarefa"
               value={selectedTaskId}
               onChange={(e) => handleTaskSelection(e.target.value)}
               style={{ width: '100%', padding: '10px', borderRadius: '8px', marginTop: '5px', border: '1px solid var(--border-color)' }}
