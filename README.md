@@ -2,6 +2,8 @@
 Aplicação web desenvolvida para ser a interface visual do sistema Taskflow, permitindo o gerenciamento interativo de organizações, usuários, equipes e tarefas (via Kanban). Construída com **React 19** e **Vite 7** sobre **Node 26 LTS**, a aplicação é totalmente containerizada com **Docker**, garantindo alta estabilidade e separação clara entre os ambientes de desenvolvimento e produção (utilizando **Nginx Unprivileged 1.31-alpine**).
 Este repositório atua em conjunto com a Taskflow API e faz parte da execução do Projeto Integrativo e do Projeto de Conclusão de Curso da Universidade Evangélica de Goiás (UniEVANGÉLICA).
 
+> **Situação dos ambientes (dezembro de 2026):** não há instância pública do TaskFlow em operação; os domínios citados nas seções de produção não estão publicados. A forma oficial de executar e avaliar o sistema é o **ambiente de desenvolvimento local** (`make run-dev`, em [Ambiente de desenvolvimento](#ambiente-de-desenvolvimento)), junto com a API conforme o roteiro *Execução local para avaliação* do [README do backend](https://github.com/TaskFlow-Team-PI-UniEvangelica/taskflow-backend-api#execução-local-para-avaliação). Roteiro validado em 23/12/2026 a partir de um clone limpo.
+
 ## Configuração e Variáveis de Ambiente
 Antes de iniciar o frontend, faça uma cópia do arquivo `.env.example` renomeando-o para `.env` e preencha a URL da API do backend e as configurações de autenticação do Keycloak (Autoridade, Client ID, Redirect URI).
 
@@ -22,7 +24,7 @@ Antes de iniciar o frontend, faça uma cópia do arquivo `.env.example` renomean
 
 ```
 taskflow-frontend/
-├── .github/workflows/ci-cd.yml       # Pipeline (lint + build + imagem ARM64 + Trivy + deploy)
+├── .github/workflows/ci-cd.yml       # Pipeline (lint + build + imagem ARM64 + Trivy + deploy manual)
 ├── nginx/
 │   └── default.conf.template         # Configuração Nginx 1.31 com CSP efetiva e cache SPA
 ├── public/                           # Arquivos estáticos e globais (favicon, imagens)
@@ -68,6 +70,15 @@ O TaskFlow Frontend utiliza **OIDC (OpenID Connect)** integrado ao **Keycloak 26
 - **Upload de Avatar Otimizado:** O recorte no cliente redimensiona a imagem para no máximo **512×512 JPEG** (qualidade `0.9` com fundo branco para PNGs transparentes), mantendo conformidade com o limite de 2 MB da API.
 - **Rotas Protegidas:** Usuários sem token ativo que acessam rotas internas (`/dashboard`, `/kanban`, `/tasks`, `/edit-tasks`, `/teams`, `/organizations`) são redirecionados para `/`.
 
+## Pipeline de CI/CD
+O workflow `.github/workflows/ci-cd.yml` faz lint e build em toda PR e push. O **deploy é manual**: a produção está prevista, mas não implantada, e um merge na `main` não deve publicar sem uma decisão explícita.
+
+| Evento | Lint e build | Imagens ARM64 + Trivy | Deploy na Oracle Cloud |
+|---|---|---|---|
+| PR para `homol`/`main` e push na `homol` | roda | — | — |
+| Push na `main` (merge) | roda | roda (a tag `latest` só é promovida se o Trivy não encontrar CRITICAL) | — |
+| Disparo manual na `main` (*Actions* → workflow → *Run workflow*) | roda | roda | **roda**, só se as imagens passarem no Trivy |
+
 ## Requisitos para rodar
 - Docker e Docker Compose V2
 - Make (para executar os atalhos no Linux)
@@ -89,7 +100,9 @@ VITE_REDIRECT_URI=http://localhost:5173
 ```
 
 ### Para Produção (`make run`)
-Em produção, são utilizados os domínios oficiais protegidos pelo Cloudflare Tunnel.
+> Configuração **prevista, não implantada**: os domínios abaixo não estão publicados.
+
+Em produção, seriam utilizados os domínios oficiais protegidos pelo Cloudflare Tunnel.
 ```env
 # URL da sua API Pública (Com HTTPS)
 VITE_API_URL=https://api.taskflow.party
@@ -120,6 +133,7 @@ Instruções de execução do backend estão no README do repositório da API.
 
 5. **Escolha o ambiente que deseja subir:**
 - Garanta que o Docker tenha permissão de execução no seu sistema.
+- Os containers publicam as portas só em `127.0.0.1`, então o frontend fica acessível apenas nesta máquina. Para abrir em outro aparelho da rede, troque temporariamente `127.0.0.1:` por `0.0.0.0:` no compose usado, sem commitar a mudança.
 
 ### Ambiente de desenvolvimento
 - Rodar em ambiente de desenvolvimento usando Vite:
@@ -146,7 +160,11 @@ Instruções de execução do backend estão no README do repositório da API.
    Para sair digite `exit` no terminal.
 
 ### Ambiente de produção (build local)
-- Rodar em ambiente de produção usando Nginx (mapeado para porta `80 -> 8080`):
+> Este modo serve para validar a imagem Nginx localmente, em `http://localhost`. Para o login funcionar nele:
+> - no `.env`, use `VITE_REDIRECT_URI=http://localhost` (as demais variáveis são as do ambiente de desenvolvimento);
+> - o client `taskflow-frontend` do Keycloak local precisa aceitar `http://localhost`. Um realm importado a partir do `realm-export.json` atual já aceita. Se o seu Keycloak foi criado antes disso, aplique uma vez os ajustes da seção "Atualizar o client em um Keycloak já existente" do README da API.
+
+- Rodar em ambiente de produção usando Nginx (mapeado para a porta `80` da máquina, em `127.0.0.1`):
    ```
    make run
    ```
@@ -258,3 +276,25 @@ Instruções de execução do backend estão no README do repositório da API.
   npm run dev
   ```
 - Acesse a URL local pelo Vite: `http://localhost:5173/`
+
+## Testes E2E (Playwright)
+As jornadas de ponta a ponta ficam em `e2e/` e percorrem o sistema inteiro: navegador, frontend, Keycloak, API e banco. Os e-mails de confirmação são lidos do Mailpit.
+1. **Cadastro e acesso:** criação de conta pelo Keycloak, confirmação pelo e-mail, definição de senha e entrada no Dashboard.
+2. **Ciclo da tarefa:** organização, tarefa, arrastar no Kanban (o status persiste) e exclusão com confirmação.
+3. **Isolamento entre empresas:** um usuário de outra organização recebe `403` da API ao tentar ler ou excluir tarefas que não são da organização dele.
+4. **Acessibilidade:** o [axe-core](https://github.com/dequelabs/axe-core) audita 12 telas (landing, cadastro e login do Keycloak, Dashboard, Kanban, histórico, Criar e Editar Tarefas, Organizações, Equipe, convite e perfil) pelos critérios WCAG 2.1 níveis A e AA. A meta é nenhuma violação crítica ou séria; a jornada reprova se houver alguma.
+
+Para rodar localmente:
+1. Suba o backend com `make run-dev` (README da API) e o frontend com `make run-dev` ou `npm run dev`, na porta `5173`.
+2. Instale o navegador do Playwright uma vez:
+   ```bash
+   npx playwright install chromium
+   ```
+3. Execute as jornadas (ou `npm run test:e2e:ui` para o modo visual):
+   ```bash
+   npm run test:e2e
+   ```
+   Para rodar só a auditoria de acessibilidade: `npm run test:a11y`. O resultado fica em `relatorio-acessibilidade/` (`resumo.md` com a tabela por tela e `resultado.json` com cada violação).
+Cada execução cria usuários e organizações com e-mails únicos `@taskflow.test` no ambiente local. Nas jornadas 2 e 3, os usuários são criados já verificados pela API de administração do Keycloak de desenvolvimento, com as credenciais do `.env.example` do backend. As URLs podem ser trocadas por `E2E_BASE_URL`, `E2E_API_URL`, `E2E_KEYCLOAK_URL` e `E2E_MAILPIT_URL`.
+
+No GitHub Actions, o workflow **Testes E2E** (`.github/workflows/e2e.yml`) roda em toda PR para a `homol` e também pode ser disparado manualmente. Ele sobe o mesmo ambiente a partir do `docker-compose.dev.yml` do backend. O resumo de acessibilidade aparece na página da execução e fica disponível por 90 dias como o artefato `relatorio-acessibilidade`. Quando falha, publica o relatório do Playwright (trace, capturas e vídeo) e os logs dos containers.

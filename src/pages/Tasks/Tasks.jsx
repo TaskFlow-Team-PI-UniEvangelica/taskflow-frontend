@@ -112,7 +112,7 @@ export default function Tasks() {
         </header>
 
         {currentOrg && !canCreateTasks && (
-          <div style={{ backgroundColor: 'rgba(245, 158, 11, 0.15)', color: '#f59e0b', padding: '12px', borderRadius: '8px', marginBottom: '20px', fontWeight: 500 }}>
+          <div style={{ backgroundColor: 'rgba(245, 158, 11, 0.15)', color: 'var(--warning-text)', padding: '12px', borderRadius: '8px', marginBottom: '20px', fontWeight: 500 }}>
             O Dono da organização desabilitou a criação de novas tarefas para o cargo de Membro.
           </div>
         )}
@@ -121,8 +121,9 @@ export default function Tasks() {
           <div className={styles.layoutGrid}>
             <div className={styles.primarySection}>
               <div className={styles.field}>
-                <label>TÍTULO DO ITEM</label>
+                <label htmlFor="tarefa-titulo">TÍTULO DO ITEM</label>
                 <input 
+                  id="tarefa-titulo"
                   type="text" placeholder="Defina o objetivo principal..." required 
                   disabled={!canCreateTasks}
                   value={taskData.titulo} 
@@ -131,8 +132,9 @@ export default function Tasks() {
               </div>
 
               <div className={styles.field}>
-                <label>DOCUMENTAÇÃO / DESCRIÇÃO</label>
+                <label htmlFor="tarefa-descricao">DOCUMENTAÇÃO / DESCRIÇÃO</label>
                 <textarea 
+                  id="tarefa-descricao"
                   placeholder="Detalhes técnicos e requisitos..." rows="4"
                   disabled={!canCreateTasks}
                   value={taskData.descricao}
@@ -163,8 +165,8 @@ export default function Tasks() {
 
             <div className={styles.sidebarSection}>
               <div className={styles.field}>
-                <label>PRIORIDADE</label>
-                <select value={taskData.prioridade} required disabled={!canCreateTasks} onChange={(e) => setTaskData({...taskData, prioridade: e.target.value})}>
+                <label htmlFor="tarefa-prioridade">PRIORIDADE</label>
+                <select id="tarefa-prioridade" value={taskData.prioridade} required disabled={!canCreateTasks} onChange={(e) => setTaskData({...taskData, prioridade: e.target.value})}>
                   <option value="" disabled>Nível de urgência</option>
                   <option value="alta">ALTA</option>
                   <option value="media">MÉDIA</option>
@@ -173,8 +175,9 @@ export default function Tasks() {
               </div>
 
               <div className={styles.field}>
-                <label><FaCalendarAlt /> PRAZO DE ENTREGA</label>
+                <label htmlFor="tarefa-prazo"><FaCalendarAlt /> PRAZO DE ENTREGA</label>
                 <input 
+                  id="tarefa-prazo"
                   type="date"
                   disabled={!canCreateTasks || !canChangeDeadline}
                   value={taskData.prazo}

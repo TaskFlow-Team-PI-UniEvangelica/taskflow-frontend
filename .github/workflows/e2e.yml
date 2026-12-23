@@ -1,0 +1,108 @@
+name: Testes E2E
+
+# Sobe o ambiente local completo (PostgreSQL, Keycloak com o realm do projeto, Mailpit e API, a partir
+# do docker-compose.dev.yml do backend) e executa as jornadas do Playwright contra o frontend.
+on:
+  pull_request:
+    branches: [homol]
+  workflow_dispatch:
+    inputs:
+      backend_ref:
+        description: 'Branch ou tag do backend usada no ambiente'
+        required: false
+        default: 'homol'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: Jornadas E2E (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Checkout do backend
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: TaskFlow-Team-PI-UniEvangelica/taskflow-backend-api
+          ref: ${{ inputs.backend_ref || 'homol' }}
+          path: backend
+
+      # Valores de desenvolvimento do .env.example (sem segredos reais); o pgAdmin não é necessário
+      - name: Subir ambiente (banco, Keycloak, Mailpit e API)
+        working-directory: backend
+        run: |
+          cp .env.example .env
+          docker compose -f docker-compose.dev.yml up -d --build db keycloak_db keycloak mailpit api
+
+      - name: Aguardar API e Keycloak
+        run: |
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:8080/actuator/health >/dev/null \
+              && curl -sf http://localhost:9090/realms/taskflow-realm/.well-known/openid-configuration >/dev/null; then
+              echo "Ambiente pronto em $((i * 5))s"; exit 0
+            fi
+            sleep 5
+          done
+          echo "Ambiente não ficou pronto em 5 minutos"; exit 1
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+
+      - name: Build e servidor do frontend (porta 5173, aceita pelo client do Keycloak)
+        env:
+          VITE_API_URL: http://localhost:8080
+          VITE_KEYCLOAK_AUTHORITY: http://localhost:9090/realms/taskflow-realm
+          VITE_KEYCLOAK_CLIENT_ID: taskflow-frontend
+          VITE_REDIRECT_URI: http://localhost:5173
+        run: |
+          npm run build
+          nohup npx vite preview --port 5173 --strictPort > vite-preview.log 2>&1 &
+          for _ in $(seq 1 30); do curl -sf http://localhost:5173 >/dev/null && exit 0; sleep 1; done
+          cat vite-preview.log; exit 1
+
+      - name: Instalar o Chromium do Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Executar as jornadas
+        run: npm run test:e2e
+
+      - name: Resumo de acessibilidade
+        if: always() && hashFiles('relatorio-acessibilidade/resumo.md') != ''
+        run: cat relatorio-acessibilidade/resumo.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar relatório de acessibilidade
+        if: always() && hashFiles('relatorio-acessibilidade/resumo.md') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: relatorio-acessibilidade
+          path: relatorio-acessibilidade/
+          retention-days: 90
+
+      - name: Logs dos containers
+        if: failure()
+        working-directory: backend
+        run: docker compose -f docker-compose.dev.yml logs --no-color > ../logs-containers.txt
+
+      - name: Publicar relatório do Playwright
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: relatorio-e2e
+          path: |
+            playwright-report/
+            test-results/
+            logs-containers.txt
+          retention-days: 14
+          if-no-files-found: ignore

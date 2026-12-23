@@ -10,6 +10,11 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+coverage
+# relatórios do Playwright (E2E)
+playwright-report
+test-results
+relatorio-acessibilidade
 *.local
 
 # Editor directories and files
@@ -22,7 +27,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Variáveis de ambiente: só o modelo sem segredos é versionado
 .env
+.env.*
+!.env.example
 
 # IA
 .gemini/

@@ -144,7 +144,7 @@
 
 .overdueBadge {
   background: #fee2e2;
-  color: #ef4444;
+  color: var(--danger-text);
   font-size: 0.7rem;
   padding: 2px 8px;
   border-radius: 4px;
@@ -161,9 +161,9 @@
   text-transform: uppercase;
 }
 
-.alta { color: #ef4444; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); }
-.média { color: #eab308; background: rgba(234, 179, 8, 0.1); border: 1px solid rgba(234, 179, 8, 0.2); }
-.baixa { color: #22c55e; background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.2); }
+.alta { color: var(--danger-text); background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); }
+.média { color: var(--warning-text); background: rgba(234, 179, 8, 0.1); border: 1px solid rgba(234, 179, 8, 0.2); }
+.baixa { color: var(--success-text); background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.2); }
 
 /* --- TOASTS E MODAIS --- */
 .createBtn {
