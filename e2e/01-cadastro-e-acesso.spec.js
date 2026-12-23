@@ -22,12 +22,32 @@ test('jornada 1: cadastro com confirmação de e-mail e acesso ao Dashboard', as
     await page.getByPlaceholder('Sua nova senha').fill(senha);
     await page.getByPlaceholder('Confirme a nova senha').fill(senha);
     await page.getByRole('button', { name: 'Salvar senha' }).click();
-    // Por desenho, o cadastro não entra automaticamente: volta para a landing page
-    await expect(page.getByRole('button', { name: 'Já tenho conta' })).toBeVisible();
   });
 
-  await test.step('acesso com a conta nova', async () => {
-    await entrar(page, { email, senha });
+  await test.step('o cadastro não entra automaticamente e a conta nova consegue entrar', async () => {
+    // Por desenho, o app encerra a sessão aberta pelo cadastro. O destino é o login do Keycloak com o
+    // aviso de conta criada e o e-mail preenchido; dependendo do tempo do redirecionamento, a pessoa
+    // pode parar na landing page. Nos dois casos ela NÃO chega ao Dashboard sem fazer login.
+    const avisoContaCriada = page.getByText('Conta criada com sucesso! Faça login para acessar o painel.');
+    const jaTenhoConta = page.getByRole('button', { name: 'Já tenho conta' });
+    await expect(avisoContaCriada.or(jaTenhoConta)).toBeVisible();
+    await expect(page).not.toHaveURL(/\/dashboard/);
+
+    if (await avisoContaCriada.isVisible()) {
+      await expect(page.getByPlaceholder('Insira seu email')).toHaveValue(email);
+      await page.locator('#password').fill(senha);
+      await page.getByRole('button', { name: 'Login' }).click();
+      await expect(page).toHaveURL(/\/dashboard$/);
+    } else {
+      await entrar(page, { email, senha });
+    }
     await expect(page.getByText('Bem-vindo,')).toContainText('Erica');
+  });
+
+  await test.step('saída e nova entrada pela landing page', async () => {
+    await page.getByText('Sair', { exact: true }).click();
+    await page.getByRole('button', { name: 'Sair', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Já tenho conta' })).toBeVisible();
+    await entrar(page, { email, senha });
   });
 });

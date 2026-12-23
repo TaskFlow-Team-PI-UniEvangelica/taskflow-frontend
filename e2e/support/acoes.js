@@ -32,7 +32,13 @@ export async function criarTarefa(page, { titulo, prioridade = 'alta', prazo = '
   await page.getByRole('checkbox').first().check();
   await page.getByRole('combobox').first().selectOption(prioridade);
   await page.locator('input[type="date"]').fill(prazo);
+  // Espera a API gravar a tarefa antes de seguir (evita consultar ou abrir o Kanban antes do POST terminar)
+  const criacao = page.waitForResponse(
+    (r) => r.request().method() === 'POST' && new URL(r.url()).pathname === '/task',
+  );
   await page.getByRole('button', { name: 'Salvar Tarefa' }).click();
+  expect((await criacao).status()).toBe(201);
+  await expect(page.getByText('Tarefa criada com sucesso.')).toBeVisible();
 }
 
 /** Chama a API com o token da sessão da aba (o mesmo que o frontend usa). */
