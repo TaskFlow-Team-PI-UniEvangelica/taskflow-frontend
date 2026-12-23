@@ -124,6 +124,7 @@ Instruções de execução do backend estão no README do repositório da API.
 
 5. **Escolha o ambiente que deseja subir:**
 - Garanta que o Docker tenha permissão de execução no seu sistema.
+- Os containers publicam as portas só em `127.0.0.1`, então o frontend fica acessível apenas nesta máquina. Para abrir em outro aparelho da rede, troque temporariamente `127.0.0.1:` por `0.0.0.0:` no compose usado, sem commitar a mudança.
 
 ### Ambiente de desenvolvimento
 - Rodar em ambiente de desenvolvimento usando Vite:
@@ -154,7 +155,7 @@ Instruções de execução do backend estão no README do repositório da API.
 > - no `.env`, use `VITE_REDIRECT_URI=http://localhost` (as demais variáveis são as do ambiente de desenvolvimento);
 > - o client `taskflow-frontend` do Keycloak local precisa aceitar `http://localhost`. Um realm importado a partir do `realm-export.json` atual já aceita. Se o seu Keycloak foi criado antes disso, aplique uma vez os ajustes da seção "Atualizar o client em um Keycloak já existente" do README da API.
 
-- Rodar em ambiente de produção usando Nginx (mapeado para porta `80 -> 8080`):
+- Rodar em ambiente de produção usando Nginx (mapeado para a porta `80` da máquina, em `127.0.0.1`):
    ```
    make run
    ```

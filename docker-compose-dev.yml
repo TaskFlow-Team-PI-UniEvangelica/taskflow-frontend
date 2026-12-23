@@ -6,7 +6,7 @@ services:
       dockerfile: Dockerfile-dev
     container_name: taskflow_frontend_dev
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"
     volumes:
       - .:/app
       - /app/node_modules
