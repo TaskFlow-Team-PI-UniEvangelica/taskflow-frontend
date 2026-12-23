@@ -120,6 +120,7 @@ Instruções de execução do backend estão no README do repositório da API.
 
 5. **Escolha o ambiente que deseja subir:**
 - Garanta que o Docker tenha permissão de execução no seu sistema.
+- Os containers publicam as portas só em `127.0.0.1`, então o frontend fica acessível apenas nesta máquina. Para abrir em outro aparelho da rede, troque temporariamente `127.0.0.1:` por `0.0.0.0:` no compose usado, sem commitar a mudança.
 
 ### Ambiente de desenvolvimento
 - Rodar em ambiente de desenvolvimento usando Vite:
@@ -146,7 +147,7 @@ Instruções de execução do backend estão no README do repositório da API.
    Para sair digite `exit` no terminal.
 
 ### Ambiente de produção (build local)
-- Rodar em ambiente de produção usando Nginx (mapeado para porta `80 -> 8080`):
+- Rodar em ambiente de produção usando Nginx (mapeado para a porta `80` da máquina, em `127.0.0.1`):
    ```
    make run
    ```
