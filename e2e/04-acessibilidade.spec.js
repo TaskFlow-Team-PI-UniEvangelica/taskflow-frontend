@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { emailUnico, senhaAleatoria } from './support/ambiente';
-import { criarOrganizacao, criarTarefa } from './support/acoes';
+import { colunaDoKanban, criarOrganizacao, criarTarefa } from './support/acoes';
 import { criarUsuarioVerificado } from './support/keycloakAdmin';
 import { auditar, bloqueantes, gravarRelatorio } from './support/acessibilidade';
 
@@ -46,7 +46,10 @@ test('jornada 4: acessibilidade das telas principais (WCAG 2.1 AA, axe-core)', a
       await page.getByRole('button', { name: 'Login' }).click();
       await expect(page).toHaveURL(/\/dashboard$/);
       await criarOrganizacao(page, `E2E Acessibilidade ${Date.now()}`);
+      // Uma tarefa por prioridade, para auditar as três etiquetas
       await criarTarefa(page, { titulo });
+      await criarTarefa(page, { titulo: 'Atualizar planilha', prioridade: 'media' });
+      await criarTarefa(page, { titulo: 'Arquivar e-mails', prioridade: 'baixa' });
     });
 
     await tela('Dashboard', async () => {
@@ -61,7 +64,12 @@ test('jornada 4: acessibilidade das telas principais (WCAG 2.1 AA, axe-core)', a
     });
 
     await tela('Histórico da tarefa (modal)', async () => {
-      await page.getByTitle('Ver histórico de alterações').first().click();
+      // Uma mudança de status gera no histórico os valores antigo e novo, que também são auditados
+      const atualizacao = page.waitForResponse((r) => r.url().endsWith('/status') && r.request().method() === 'PATCH');
+      await page.getByText(`1 - ${titulo}`).dragTo(colunaDoKanban(page, 'Em Andamento'));
+      expect((await atualizacao).status()).toBe(204);
+      await colunaDoKanban(page, 'Em Andamento').getByTitle('Ver histórico de alterações').click();
+      await expect(page.getByText('Em Andamento').last()).toBeVisible();
       await expect(page.getByText(/hist[óo]rico/i).last()).toBeVisible();
     });
 
