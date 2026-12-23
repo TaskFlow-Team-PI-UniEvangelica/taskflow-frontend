@@ -282,6 +282,7 @@ As jornadas de ponta a ponta ficam em `e2e/` e percorrem o sistema inteiro: nave
 1. **Cadastro e acesso:** criação de conta pelo Keycloak, confirmação pelo e-mail, definição de senha e entrada no Dashboard.
 2. **Ciclo da tarefa:** organização, tarefa, arrastar no Kanban (o status persiste) e exclusão com confirmação.
 3. **Isolamento entre empresas:** um usuário de outra organização recebe `403` da API ao tentar ler ou excluir tarefas que não são da organização dele.
+4. **Acessibilidade:** o [axe-core](https://github.com/dequelabs/axe-core) audita 12 telas (landing, cadastro e login do Keycloak, Dashboard, Kanban, histórico, Criar e Editar Tarefas, Organizações, Equipe, convite e perfil) pelos critérios WCAG 2.1 níveis A e AA. A meta é nenhuma violação crítica ou séria; a jornada reprova se houver alguma.
 
 Para rodar localmente:
 1. Suba o backend com `make run-dev` (README da API) e o frontend com `make run-dev` ou `npm run dev`, na porta `5173`.
@@ -293,6 +294,7 @@ Para rodar localmente:
    ```bash
    npm run test:e2e
    ```
+   Para rodar só a auditoria de acessibilidade: `npm run test:a11y`. O resultado fica em `relatorio-acessibilidade/` (`resumo.md` com a tabela por tela e `resultado.json` com cada violação).
 Cada execução cria usuários e organizações com e-mails únicos `@taskflow.test` no ambiente local. Nas jornadas 2 e 3, os usuários são criados já verificados pela API de administração do Keycloak de desenvolvimento, com as credenciais do `.env.example` do backend. As URLs podem ser trocadas por `E2E_BASE_URL`, `E2E_API_URL`, `E2E_KEYCLOAK_URL` e `E2E_MAILPIT_URL`.
 
-No GitHub Actions, o workflow **Testes E2E** (`.github/workflows/e2e.yml`) roda em toda PR para a `homol` e também pode ser disparado manualmente. Ele sobe o mesmo ambiente a partir do `docker-compose.dev.yml` do backend. Quando falha, publica o relatório do Playwright (trace, capturas e vídeo) e os logs dos containers.
+No GitHub Actions, o workflow **Testes E2E** (`.github/workflows/e2e.yml`) roda em toda PR para a `homol` e também pode ser disparado manualmente. Ele sobe o mesmo ambiente a partir do `docker-compose.dev.yml` do backend. O resumo de acessibilidade aparece na página da execução e fica disponível por 90 dias como o artefato `relatorio-acessibilidade`. Quando falha, publica o relatório do Playwright (trace, capturas e vídeo) e os logs dos containers.
