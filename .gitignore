@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+coverage
 # relatórios do Playwright (E2E)
 playwright-report
 test-results

@@ -7,6 +7,14 @@ import { FaCheckCircle, FaCalendarAlt, FaUsers, FaTrashAlt } from 'react-icons/f
 import TaskTimeline from '../../components/TaskHistory/TaskTimeline';
 import DeletedTasksModal from '../../components/TaskHistory/DeletedTasksModal';
 import { lerMensagemDeErro } from '../../utils/lerMensagemDeErro';
+import {
+  ehAcimaDeMembro,
+  podeEditarTarefa,
+  podeMoverTarefa,
+  podeExcluirTarefa,
+  podeAlterarPrazo,
+  podeRetornarTarefa,
+} from '../../utils/permissoesTarefa';
 
 export default function EditTasks() {
   const auth = useAuth();
@@ -29,73 +37,16 @@ export default function EditTasks() {
     titulo: '', descricao: '', prioridade: '', prazo: '', status: '', idsResponsaveis: []
   });
 
-  const userRole = currentOrg?.myRole || currentOrg?.userRole;
-  const isAboveMember = ['OWNER', 'SUB_OWNER', 'MANAGER'].includes(userRole);
+  const isAboveMember = ehAcimaDeMembro(currentOrg);
 
   const selectedTask = tasks.find(t => t.id.toString() === selectedTaskId) || null;
 
-  // Identificação apenas por ID, como no backend (nomes podem se repetir).
-  const isOwnTask = Boolean(
-    selectedTask &&
-    currentUser?.id != null &&
-    selectedTask.criadorId != null &&
-    Number(selectedTask.criadorId) === Number(currentUser.id)
-  );
-
-  const isAssignedTask = Boolean(
-    selectedTask &&
-    currentUser?.id != null &&
-    Array.isArray(selectedTask.idsResponsaveis) &&
-    selectedTask.idsResponsaveis.some(id => id != null && Number(id) === Number(currentUser.id))
-  );
-
-  const isOwnOrAssignedTask = isOwnTask || isAssignedTask;
-
-  // Regra de edição:
-  // - Cargos acima de MEMBER (OWNER, SUB_OWNER, MANAGER) sempre podem editar qualquer task.
-  // - Cargo MEMBER pode editar todas se membersCanEditAllTasks=true, ou apenas tarefas que criou/é responsável se membersCanEditOwnOrAssignedTasks=true.
-  const canEditSelectedTask = Boolean(
-    selectedTask &&
-    (isAboveMember ||
-      currentOrg?.membersCanEditAllTasks === true ||
-      (currentOrg?.membersCanEditOwnOrAssignedTasks !== false && isOwnOrAssignedTask))
-  );
-
-  // Regra de movimentação de status:
-  // - Cargos acima de MEMBER sempre podem mover qualquer task.
-  // - Cargo MEMBER pode mover todas se membersCanMoveAllTasks=true, ou apenas tarefas que criou/é responsável se membersCanMoveOwnOrAssignedTasks=true.
-  const canMoveSelectedTask = Boolean(
-    selectedTask &&
-    (isAboveMember ||
-      currentOrg?.membersCanMoveAllTasks === true ||
-      (currentOrg?.membersCanMoveOwnOrAssignedTasks !== false && isOwnOrAssignedTask))
-  );
-
-  // Regra de exclusão:
-  // - Cargos acima de MEMBER (OWNER, SUB_OWNER, MANAGER) sempre podem excluir qualquer task.
-  // - Cargo MEMBER pode excluir todas se membersCanDeleteTasks=true, ou apenas a própria se membersCanCreateTasks=true && membersCanDeleteOwnTasks=true.
-  const canDeleteSelectedTask = Boolean(
-    selectedTask &&
-    (isAboveMember ||
-      currentOrg?.membersCanDeleteTasks === true ||
-      (currentOrg?.membersCanCreateTasks !== false &&
-        currentOrg?.membersCanDeleteOwnTasks === true &&
-        isOwnTask))
-  );
-
-  const canChangeDeadline = Boolean(
-    currentOrg && canEditSelectedTask && (isAboveMember || currentOrg.membersCanChangeDeadlines === true)
-  );
-
-  const anyMemberMoveOptionEnabled = Boolean(
-    currentOrg?.membersCanMoveAllTasks === true || currentOrg?.membersCanMoveOwnOrAssignedTasks !== false
-  );
-
-  const canReturnTask = Boolean(
-    currentOrg &&
-    canMoveSelectedTask &&
-    (isAboveMember || (anyMemberMoveOptionEnabled && currentOrg.membersCanReturnTasks === true))
-  );
+  // Regras de permissão (edição, status, exclusão, prazo e reabertura) em utils/permissoesTarefa.js
+  const canEditSelectedTask = podeEditarTarefa(selectedTask, currentOrg, currentUser);
+  const canMoveSelectedTask = podeMoverTarefa(selectedTask, currentOrg, currentUser);
+  const canDeleteSelectedTask = podeExcluirTarefa(selectedTask, currentOrg, currentUser);
+  const canChangeDeadline = podeAlterarPrazo(selectedTask, currentOrg, currentUser);
+  const canReturnTask = podeRetornarTarefa(selectedTask, currentOrg, currentUser);
 
   // Recarrega a lista e limpa a seleção APENAS quando o ID da organização muda (evita flicker no hot reload)
   useEffect(() => {
@@ -308,8 +259,9 @@ export default function EditTasks() {
         <form className={styles.form} onSubmit={handleUpdate}>
           
           <div className={styles.field} style={{ marginBottom: '20px', padding: '15px', backgroundColor: 'var(--bg-app)', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
-            <label style={{ color: 'var(--primary-blue)', fontWeight: 'bold' }}>SELECIONAR TAREFA</label>
+            <label htmlFor="selecionar-tarefa" style={{ color: 'var(--primary-blue)', fontWeight: 'bold' }}>SELECIONAR TAREFA</label>
             <select 
+              id="selecionar-tarefa"
               value={selectedTaskId}
               onChange={(e) => handleTaskSelection(e.target.value)}
               style={{ width: '100%', padding: '10px', borderRadius: '8px', marginTop: '5px', border: '1px solid var(--border-color)' }}

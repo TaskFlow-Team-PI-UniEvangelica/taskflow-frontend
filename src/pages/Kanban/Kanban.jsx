@@ -4,6 +4,7 @@ import { FaHistory, FaTrashAlt } from 'react-icons/fa';
 import { OrganizationContext } from '../../context/OrganizationContextObject';
 import TaskTimeline from '../../components/TaskHistory/TaskTimeline';
 import DeletedTasksModal from '../../components/TaskHistory/DeletedTasksModal';
+import { ehAcimaDeMembro, podeArrastarNoKanban } from '../../utils/permissoesTarefa';
 import styles from './Kanban.module.css';
 
 export default function Kanban() {
@@ -13,37 +14,10 @@ export default function Kanban() {
   const [historyTask, setHistoryTask] = useState(null);
   const [showDeletedModal, setShowDeletedModal] = useState(false);
 
-  const userRole = currentOrg?.myRole || currentOrg?.userRole;
-  const isAboveMember = ['OWNER', 'SUB_OWNER', 'MANAGER'].includes(userRole);
+  const isAboveMember = ehAcimaDeMembro(currentOrg);
 
-  const canMoveTaskCard = (task) => {
-    if (!task || !currentOrg) return false;
-    if (isAboveMember) return true;
-
-    // Identificação apenas por ID, como no backend (nomes podem se repetir).
-    const isCreator = Boolean(
-      currentUser?.id != null &&
-      task.criadorId != null &&
-      Number(task.criadorId) === Number(currentUser.id)
-    );
-    const isAssignee = Boolean(
-      currentUser?.id != null &&
-      Array.isArray(task.idsResponsaveis) &&
-      task.idsResponsaveis.some(id => id != null && Number(id) === Number(currentUser.id))
-    );
-
-    const canMove =
-      currentOrg.membersCanMoveAllTasks === true ||
-      (currentOrg.membersCanMoveOwnOrAssignedTasks !== false && (isCreator || isAssignee));
-
-    if (!canMove) return false;
-
-    if (String(task.status).toLowerCase() === 'concluida') {
-      return currentOrg.membersCanReturnTasks === true;
-    }
-
-    return true;
-  };
+  // Regra de arrastar o card em utils/permissoesTarefa.js
+  const canMoveTaskCard = (task) => podeArrastarNoKanban(task, currentOrg, currentUser);
 
   const fetchTasks = async () => {
     if (!currentOrg?.id) {
